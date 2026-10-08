@@ -27,12 +27,12 @@ stays downloadable from the app's GitLab Releases page.
 
 | CI variable | Type | What it is |
 |---|---|---|
-| `GPG_KEY_FILE` | file, protected, masked | GPG key that signs the apt Release files, the rpm metadata and (in each app) the rpm packages |
-| `APK_KEY_FILE` | file, protected, masked | RSA key that signs the Alpine index and packages |
+| `GPG_KEY_FILE` | file, protected | GPG key that signs the apt Release files, the rpm metadata and (in each app) the rpm packages |
+| `APK_KEY_FILE` | file, protected | RSA key that signs the Alpine index and packages |
 
-The private keys are kept in Vault under `kv/platform/packaging`; only the
-public halves are in `keys/`. Without the keys the site still publishes
-`install.sh`, and the signed repositories are skipped.
+The private keys never enter this repository; only the public halves are in
+`keys/`. Without the keys the site still publishes `install.sh`, and the
+signed repositories are skipped.
 
 ## License
 
