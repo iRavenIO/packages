@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>koushamad packages</title>
+<style>
+  :root { --bg: #fafafa; --fg: #1d1d1f; --muted: #6b6b70; --code: #f0f0f2; --line: #e3e3e6; --accent: #3b6fd6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16161c; --fg: #e6e6ea; --muted: #9a9aa3; --code: #22222a; --line: #2e2e36; --accent: #89b4fa; }
+  }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 32px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  p, li { color: var(--fg); }
+  .muted { color: var(--muted); }
+  a { color: var(--accent); }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 0.9rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  ul { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+<h1>koushamad packages</h1>
+<p class="muted">Packages for
+<a href="https://gitlab.com/koushamad/amtui">amtui</a> (Apple Music in the terminal),
+<a href="https://gitlab.com/koushamad/cnc">cnc</a> (two panes for your disk and your clouds) and
+<a href="https://gitlab.com/koushamad/watui">watui</a> (WhatsApp in the terminal).
+macOS and Linux, amd64 and arm64.</p>
+
+<h2>macOS and Linux with Homebrew</h2>
+<pre><code>brew tap koushamad/tap https://gitlab.com/koushamad/homebrew-tap
+brew install amtui cnc watui</code></pre>
+
+<h2>Arch Linux, Omarchy, Manjaro</h2>
+<pre><code>yay -S amtui-bin cnc-bin watui-bin</code></pre>
+
+<h2>Debian, Ubuntu, Mint</h2>
+<pre><code>sudo install -d /etc/apt/keyrings
+curl -fsSL https://koushamad.gitlab.io/packages/keys/koushamad.asc | sudo gpg --dearmor -o /etc/apt/keyrings/koushamad.gpg
+echo "deb [signed-by=/etc/apt/keyrings/koushamad.gpg] https://koushamad.gitlab.io/packages/deb stable main" | sudo tee /etc/apt/sources.list.d/koushamad.list
+sudo apt update
+sudo apt install amtui cnc watui</code></pre>
+
+<h2>Fedora, RHEL, Rocky, Alma</h2>
+<pre><code>sudo curl -fsSL https://koushamad.gitlab.io/packages/koushamad.repo -o /etc/yum.repos.d/koushamad.repo
+sudo dnf install amtui cnc watui</code></pre>
+
+<h2>openSUSE</h2>
+<pre><code>sudo rpm --import https://koushamad.gitlab.io/packages/keys/koushamad.asc
+sudo zypper ar https://koushamad.gitlab.io/packages/koushamad.repo
+sudo zypper install amtui cnc watui</code></pre>
+
+<h2>Alpine</h2>
+<pre><code>wget -qO /etc/apk/keys/koushamad-packages.rsa.pub https://koushamad.gitlab.io/packages/keys/koushamad-packages.rsa.pub
+echo https://koushamad.gitlab.io/packages/apk &gt;&gt; /etc/apk/repositories
+apk update
+apk add amtui cnc watui</code></pre>
+
+<h2>Any Mac or Linux</h2>
+<pre><code>curl -fsSL https://koushamad.gitlab.io/packages/install.sh | sh -s amtui cnc watui</code></pre>
+<p class="muted">The script checks the SHA-256 of each download and installs to
+<code>/usr/local/bin</code>, or <code>~/.local/bin</code> when that is not writable.</p>
+
+<h2>With Go</h2>
+<pre><code>go install gitlab.com/koushamad/amtui@latest
+go install gitlab.com/koushamad/cnc@latest
+go install gitlab.com/koushamad/watui@latest</code></pre>
+
+<h2>Signing keys</h2>
+<ul>
+  <li>apt and rpm: <a href="keys/koushamad.asc">keys/koushamad.asc</a></li>
+  <li>Alpine: <a href="keys/koushamad-packages.rsa.pub">keys/koushamad-packages.rsa.pub</a></li>
+</ul>
+</main>
+</body>
+</html>

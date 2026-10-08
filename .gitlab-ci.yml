@@ -1,0 +1,106 @@
+# Builds https://koushamad.gitlab.io/packages from the latest release of
+# amtui, cnc and watui. Each app's tag pipeline triggers this one.
+#
+# collect -> apt / rpm / apk (signed, only when the keys are set up) -> pages
+# -> verify: install from the live site in clean containers.
+
+stages: [collect, build, deploy, verify]
+
+variables:
+  BASE: https://koushamad.gitlab.io/packages
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+collect:
+  stage: collect
+  image: python:3-alpine
+  script:
+    - python3 scripts/collect.py
+  artifacts:
+    paths: [work/, public/]
+    expire_in: 1 day
+
+apt:
+  stage: build
+  image: debian:stable-slim
+  needs: [collect]
+  script: [sh scripts/build-apt.sh]
+  artifacts: { paths: [public/deb/], expire_in: 1 day }
+  rules: [{ if: $GPG_KEY_FILE }]
+
+rpm:
+  stage: build
+  image: fedora:latest
+  needs: [collect]
+  script: [sh scripts/build-rpm.sh]
+  artifacts: { paths: [public/rpm/], expire_in: 1 day }
+  rules: [{ if: $GPG_KEY_FILE }]
+
+apk:
+  stage: build
+  image: alpine:latest
+  needs: [collect]
+  script: [sh scripts/build-apk.sh]
+  artifacts: { paths: [public/apk/], expire_in: 1 day }
+  rules: [{ if: $APK_KEY_FILE }]
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  needs:
+    - collect
+    - { job: apt, optional: true }
+    - { job: rpm, optional: true }
+    - { job: apk, optional: true }
+  script:
+    - cp -r site/. public/
+    - mkdir -p public/keys && cp keys/* public/keys/ 2>/dev/null || echo "no public keys yet"
+  artifacts:
+    paths: [public/]
+
+# ---------- verify: install from the live site ----------
+
+.verify:
+  stage: verify
+  needs: [collect, pages]
+  variables:
+    GIT_STRATEGY: fetch
+  before_script:
+    - . scripts/verify-lib.sh
+
+verify:debian:
+  extends: .verify
+  image: debian:stable-slim
+  script: [verify_apt]
+  rules: [{ if: $GPG_KEY_FILE }]
+
+verify:ubuntu:
+  extends: .verify
+  image: ubuntu:latest
+  script: [verify_apt]
+  rules: [{ if: $GPG_KEY_FILE }]
+
+verify:fedora:
+  extends: .verify
+  image: fedora:latest
+  script: [verify_dnf]
+  rules: [{ if: $GPG_KEY_FILE }]
+
+verify:opensuse:
+  extends: .verify
+  image: opensuse/tumbleweed
+  script: [verify_zypper]
+  rules: [{ if: $GPG_KEY_FILE }]
+
+verify:alpine:
+  extends: .verify
+  image: alpine:latest
+  script: [verify_apk]
+  rules: [{ if: $APK_KEY_FILE }]
+
+verify:install-sh:
+  extends: .verify
+  image: archlinux:latest
+  script: [verify_install_sh]
