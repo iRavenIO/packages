@@ -50,11 +50,15 @@ for app in "$@"; do
 	*) die "unknown app: $app (amtui, cnc or watui)" ;;
 	esac
 	curl -fsSL "$BASE/latest/$app.txt" -o "$tmp/$app.txt" || die "no release of $app yet"
-	version=$(awk '$1 == "version" {print $2}' "$tmp/$app.txt")
-	line=$(awk -v p="${os}_$arch" '$1 == p {print $2, $3}' "$tmp/$app.txt")
-	[ -n "$line" ] || die "$app $version has no build for ${os}_$arch"
-	url=${line% *}
-	want=${line#* }
+	# Plain shell: minimal systems (openSUSE images, for one) have no awk.
+	version= url= want=
+	while read -r key a b; do
+		case $key in
+		version) version=$a ;;
+		"${os}_$arch") url=$a want=$b ;;
+		esac
+	done <"$tmp/$app.txt"
+	[ -n "$url" ] || die "$app $version has no build for ${os}_$arch"
 
 	echo "downloading $app $version for ${os}_$arch"
 	curl -fsSL "$url" -o "$tmp/$app.tar.gz"

@@ -15,7 +15,7 @@ nothing_yet() {
 # site is what people actually install from.
 check_versions() {
 	for app in $APPS; do
-		want=$(curl -fsSL "$BASE/latest/$app.txt" | awk '$1 == "version" {print $2}')
+		want=$(curl -fsSL --retry 5 --retry-all-errors "$BASE/latest/$app.txt" | sed -n 's/^version //p')
 		got=$("$app" --version)
 		echo "$got"
 		[ "$got" = "$app $want" ] || { echo "expected $app $want"; exit 1; }

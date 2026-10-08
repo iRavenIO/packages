@@ -10,7 +10,11 @@ cp keys/koushamad-packages.rsa.pub /etc/apk/keys/
 for arch in x86_64 aarch64; do
 	dir=public/apk/$arch
 	mkdir -p "$dir"
-	cp work/pool/*_"$arch".apk "$dir"/
+	# apk fetches <name>-<version>.apk; releases call them <name>_<version>_<arch>.apk.
+	for f in work/pool/*_"$arch".apk; do
+		base=$(basename "$f" "_$arch.apk")
+		cp "$f" "$dir/${base%%_*}-${base#*_}.apk"
+	done
 	(cd "$dir" && apk index --quiet -o APKINDEX.tar.gz -- *.apk)
 	cp "$APK_KEY_FILE" /tmp/koushamad-packages.rsa
 	abuild-sign -q -k /tmp/koushamad-packages.rsa -p koushamad-packages.rsa.pub "$dir/APKINDEX.tar.gz"
