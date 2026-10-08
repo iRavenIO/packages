@@ -2,7 +2,13 @@
 # site, the way the README tells people to, and run it.
 
 # The apps that have a release (collect wrote public/latest/<app>.txt).
-APPS=$(for f in public/latest/*.txt; do [ -e "$f" ] && basename "$f" .txt; done)
+APPS=$(for f in public/latest/*.txt; do if [ -e "$f" ]; then basename "$f" .txt; fi; done)
+
+# Before the first release there is nothing to install.
+nothing_yet() {
+	[ -z "$APPS" ] || return 1
+	echo "no app has a release yet; nothing to verify"
+}
 
 check_versions() {
 	for app in $APPS; do
@@ -26,6 +32,7 @@ wait_for_site() {
 }
 
 verify_apt() {
+	nothing_yet && return 0
 	apt-get update -qq && apt-get install -y -qq curl gpg ca-certificates >/dev/null
 	wait_for_site
 	install -d /etc/apt/keyrings
@@ -37,6 +44,7 @@ verify_apt() {
 }
 
 verify_dnf() {
+	nothing_yet && return 0
 	wait_for_site
 	curl -fsSL "$BASE/koushamad.repo" -o /etc/yum.repos.d/koushamad.repo
 	dnf -y -q install $APPS
@@ -44,6 +52,7 @@ verify_dnf() {
 }
 
 verify_zypper() {
+	nothing_yet && return 0
 	zypper -n -q install curl >/dev/null
 	wait_for_site
 	rpm --import "$BASE/keys/koushamad.asc"
@@ -53,6 +62,7 @@ verify_zypper() {
 }
 
 verify_apk() {
+	nothing_yet && return 0
 	apk add -q curl
 	wait_for_site
 	curl -fsSL "$BASE/keys/koushamad-packages.rsa.pub" -o /etc/apk/keys/koushamad-packages.rsa.pub
@@ -63,6 +73,7 @@ verify_apk() {
 }
 
 verify_install_sh() {
+	nothing_yet && return 0
 	pacman -Sy --noconfirm --needed curl >/dev/null
 	wait_for_site
 	curl -fsSL "$BASE/install.sh" | PREFIX=/usr/local/bin sh -s $APPS
